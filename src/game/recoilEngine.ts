@@ -42,6 +42,7 @@ import type {
 import { getEnemyBaseStats, getWavePlan, pickEnemyKindForWave } from '@/domain/waveDirector';
 import { VisualEffectsLayer } from '@/render/effects';
 import { renderFrame } from '@/render/renderer';
+import { triggerHaptic } from '@/ui/haptics';
 import { HudView } from '@/ui/hud';
 
 const PELLET_SPEED = 1520;
@@ -116,6 +117,10 @@ export class RecoilEngine {
   private bumperBurstTimer = 0;
   private reticleBloom = 0;
   private ribbonBreakNext = false;
+  private touchMode = false;
+  private lastTouchTime = 0;
+  private aimTouchId: number | null = null;
+  private slowMoTouchId: number | null = null;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     const context = canvas.getContext('2d');
@@ -230,48 +235,151 @@ export class RecoilEngine {
     this.effects.resize(this.width, this.height);
   }
 
+  private enableTouchMode(): void {
+    this.lastTouchTime = performance.now();
+    if (!this.touchMode) {
+      this.touchMode = true;
+      document.body.classList.add('touch-mode');
+    }
+  }
+
+  private beginPrimaryFirePress(): void {
+    if (this.phase === 'gameover') return;
+    if (this.player.ammo <= 0 && this.player.overdriveInvulnTimer <= 0) {
+      this.audio.playDryClick();
+      this.shakeTrauma = Math.min(1, this.shakeTrauma + 0.14);
+      this.spawnCallout(this.player.x, this.player.y - 32, '空仓！碰墙装弹', '#ff6b7b', 0.9);
+      return;
+    }
+    if (this.player.ammo >= 2 || this.player.overdriveInvulnTimer > 0) {
+      this.player.charging = true;
+      this.player.chargeTime = 0;
+    } else {
+      this.fireShot(0);
+    }
+  }
+
+  private releasePrimaryFirePress(): void {
+    if (!this.player.charging) return;
+    const held = this.player.chargeTime;
+    this.player.charging = false;
+    this.player.chargeTime = 0;
+    if (this.phase !== 'gameover') {
+      this.fireShot(held);
+    }
+  }
+
   private bindInputs(): void {
     window.addEventListener('resize', () => this.resize());
     window.addEventListener('mousemove', (e) => {
+      if (this.touchMode && performance.now() - this.lastTouchTime < 600) return;
       this.mouseX = e.clientX;
       this.mouseY = e.clientY;
     });
 
     window.addEventListener('mousedown', (e) => {
+      if (this.touchMode && performance.now() - this.lastTouchTime < 600) return;
       this.audio.unlock();
       if (this.phase === 'gameover') return;
-
       if (e.button === 0) {
-        if (this.player.ammo <= 0 && this.player.overdriveInvulnTimer <= 0) {
-          this.audio.playDryClick();
-          this.shakeTrauma = Math.min(1, this.shakeTrauma + 0.14);
-          this.spawnCallout(this.player.x, this.player.y - 32, '空仓！碰墙装弹', '#ff6b7b', 0.9);
-          return;
-        }
-        // Only hold-charge if 2+ shells are loaded; with 1 shell fire instantly for snappy feel
-        if (this.player.ammo >= 2 || this.player.overdriveInvulnTimer > 0) {
-          this.player.charging = true;
-          this.player.chargeTime = 0;
-        } else {
-          this.fireShot(0);
-        }
+        this.beginPrimaryFirePress();
       } else if (e.button === 2) {
         this.slowMoHeld = true;
       }
     });
 
     window.addEventListener('mouseup', (e) => {
-      if (e.button === 0 && this.player.charging) {
-        const held = this.player.chargeTime;
-        this.player.charging = false;
-        this.player.chargeTime = 0;
-        if (this.phase !== 'gameover') {
-          this.fireShot(held);
-        }
+      if (this.touchMode && performance.now() - this.lastTouchTime < 600) return;
+      if (e.button === 0) {
+        this.releasePrimaryFirePress();
       } else if (e.button === 2) {
         this.slowMoHeld = false;
       }
     });
+
+    // Dedicated left-thumb Slow-Mo button for mobile touchscreen play
+    const slowMoBtn = document.getElementById('btn-touch-slowmo')!;
+    slowMoBtn.addEventListener(
+      'touchstart',
+      (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.enableTouchMode();
+        this.audio.unlock();
+        if (this.slowMoTouchId === null && e.changedTouches.length > 0) {
+          this.slowMoTouchId = e.changedTouches[0].identifier;
+          this.slowMoHeld = true;
+          slowMoBtn.classList.add('active');
+          triggerHaptic(10);
+        }
+      },
+      { passive: false }
+    );
+
+    const endSlowMoTouch = (e: TouchEvent) => {
+      for (const t of Array.from(e.changedTouches)) {
+        if (t.identifier === this.slowMoTouchId) {
+          this.slowMoTouchId = null;
+          this.slowMoHeld = false;
+          slowMoBtn.classList.remove('active');
+        }
+      }
+    };
+    slowMoBtn.addEventListener('touchend', endSlowMoTouch, { passive: false });
+    slowMoBtn.addEventListener('touchcancel', endSlowMoTouch, { passive: false });
+
+    // Multi-touch canvas aiming, tap-to-blast, and hold-drag-to-overcharge
+    this.canvas.addEventListener(
+      'touchstart',
+      (e) => {
+        e.preventDefault();
+        this.enableTouchMode();
+        this.audio.unlock();
+        if (this.phase === 'gameover') return;
+        for (const t of Array.from(e.changedTouches)) {
+          if (this.aimTouchId === null) {
+            this.aimTouchId = t.identifier;
+            this.mouseX = t.clientX;
+            this.mouseY = t.clientY;
+            this.beginPrimaryFirePress();
+            break;
+          }
+        }
+      },
+      { passive: false }
+    );
+
+    this.canvas.addEventListener(
+      'touchmove',
+      (e) => {
+        e.preventDefault();
+        this.lastTouchTime = performance.now();
+        for (const t of Array.from(e.changedTouches)) {
+          if (t.identifier === this.aimTouchId) {
+            this.mouseX = t.clientX;
+            this.mouseY = t.clientY;
+            break;
+          }
+        }
+      },
+      { passive: false }
+    );
+
+    const endAimTouch = (e: TouchEvent) => {
+      e.preventDefault();
+      this.lastTouchTime = performance.now();
+      for (const t of Array.from(e.changedTouches)) {
+        if (t.identifier === this.aimTouchId) {
+          this.mouseX = t.clientX;
+          this.mouseY = t.clientY;
+          this.aimTouchId = null;
+          this.releasePrimaryFirePress();
+          break;
+        }
+      }
+    };
+    this.canvas.addEventListener('touchend', endAimTouch, { passive: false });
+    this.canvas.addEventListener('touchcancel', endAimTouch, { passive: false });
 
     window.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -520,6 +628,7 @@ export class RecoilEngine {
     this.shakeTrauma = Math.min(1, this.shakeTrauma + (newSynergy ? 0.85 : 0.52));
     this.effects.punchChromatic(newSynergy ? 0.95 : 0.55);
     this.audio.playModPick(Boolean(newSynergy));
+    triggerHaptic(newSynergy ? [25, 18, 45] : 22);
 
     this.shockwaves.push({
       x: pod.x,
@@ -622,6 +731,7 @@ export class RecoilEngine {
       this.build.pelletCount > 7,
       this.build.pelletBounces > 0
     );
+    triggerHaptic(shot.isOvercharge ? [26, 18, 42] : 14);
 
     const muzzleX = this.player.x + Math.cos(angle) * 28;
     const muzzleY = this.player.y + Math.sin(angle) * 28;
@@ -814,6 +924,7 @@ export class RecoilEngine {
       this.shakeTrauma = Math.min(1, this.shakeTrauma + 0.65);
       this.effects.punchChromatic(0.85);
       this.audio.playParry();
+      triggerHaptic([24, 16, 48]);
       this.recordStyle('parry');
       this.spawnCallout(this.player.x, this.player.y - 38, '完美弹反! FULL RELOAD', '#fff078', 1.35);
     }
@@ -1096,7 +1207,10 @@ export class RecoilEngine {
       meta.isSlam || enemy.kind === 'brute' ? 0.055 : 0.028
     );
     this.shakeTrauma = Math.min(1, this.shakeTrauma + (meta.isSlam ? 0.72 : 0.42));
-    if (meta.isSlam) this.effects.punchChromatic(0.7);
+    if (meta.isSlam) {
+      this.effects.punchChromatic(0.7);
+      triggerHaptic([20, 14, 38]);
+    }
     this.audio.playKill(this.combo, meta.isSlam);
 
     const color =
@@ -1316,6 +1430,7 @@ export class RecoilEngine {
     this.shakeTrauma = 0.95;
     this.effects.punchChromatic(0.95);
     this.audio.playHurt();
+    triggerHaptic([40, 24, 65]);
 
     // Defensive shockwave clears nearby bullets on hit (and entire screen if Aegis mod!)
     const clearRadius = this.build.aegisShieldEveryCombo > 0 ? 2000 : 190;
@@ -2621,6 +2736,7 @@ export class RecoilEngine {
       recoilImpulse: 860 * this.build.recoilMultiplier,
       mouseX: this.mouseX,
       mouseY: this.mouseY,
+      showReticle: !this.touchMode || this.aimTouchId !== null,
       reticleBloom: this.reticleBloom,
       targetLocked: this.isMouseLockedOnTarget(),
       player: this.player,

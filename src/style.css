@@ -22,6 +22,10 @@ body,
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   background: var(--bg);
   font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
   color: #f4f7ff;
@@ -36,12 +40,12 @@ body,
   display: none !important;
 }
 
-/* Main HUD Frame */
+/* Main HUD Frame (safe-area aware for notched phones) */
 #hud {
   position: fixed;
-  top: 16px;
-  left: 24px;
-  right: 24px;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(18px, env(safe-area-inset-left));
+  right: max(18px, env(safe-area-inset-right));
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -700,5 +704,111 @@ kbd {
   }
   100% {
     background-position: 220% 50%;
+  }
+}
+
+/* Mobile Touch Slow-Mo Thumb Pad */
+.touch-slowmo {
+  display: none;
+  position: fixed;
+  left: max(22px, env(safe-area-inset-left));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 18;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2px solid rgba(56, 232, 255, 0.65);
+  background: radial-gradient(circle, rgba(20, 48, 72, 0.72), rgba(10, 16, 28, 0.85));
+  color: #8ef5ff;
+  font-family: inherit;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 0 0 24px rgba(56, 232, 255, 0.25);
+  touch-action: none;
+  transition: transform 0.1s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+body.touch-mode .touch-slowmo {
+  display: flex;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .touch-slowmo {
+    display: flex;
+  }
+  #controls-bar {
+    display: none;
+  }
+}
+
+.touch-slowmo.active {
+  transform: scale(0.92);
+  border-color: #ffffff;
+  background: radial-gradient(circle, rgba(56, 232, 255, 0.45), rgba(12, 34, 58, 0.9));
+  box-shadow: 0 0 34px rgba(56, 232, 255, 0.75);
+}
+
+.touch-slowmo-label {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.touch-slowmo-sub {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  opacity: 0.72;
+}
+
+body.touch-mode #controls-bar {
+  display: none;
+}
+
+/* Compact Mobile Landscape HUD */
+@media (max-height: 540px), (max-width: 920px) {
+  .score-block {
+    padding: 5px 12px 6px;
+  }
+  .score {
+    font-size: 24px;
+  }
+  .combo {
+    font-size: 14px;
+  }
+  .mod-slot {
+    min-width: 68px;
+    padding: 3px 6px 4px;
+    font-size: 10px;
+  }
+  .wave-frame {
+    padding: 5px 16px;
+  }
+  .wave-pill {
+    font-size: 11.5px;
+  }
+  .wave-sub {
+    font-size: 10px;
+  }
+  .style-panel {
+    min-width: 146px;
+    padding: 7px 10px 8px;
+  }
+  .style-rank {
+    font-size: 32px;
+    min-width: 48px;
+  }
+  .style-entries {
+    font-size: 10px;
+  }
+  .hp-pip {
+    width: 16px;
+    height: 8px;
+  }
+  .touch-slowmo {
+    width: 84px;
+    height: 84px;
   }
 }

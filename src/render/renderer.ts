@@ -50,6 +50,7 @@ export interface RenderSnapshot {
   recoilImpulse: number;
   mouseX: number;
   mouseY: number;
+  showReticle: boolean;
   reticleBloom: number;
   targetLocked: boolean;
   player: Player;
@@ -368,8 +369,8 @@ export function renderFrame(c: CanvasRenderingContext2D, s: RenderSnapshot): voi
     c.strokeRect(14, 14, s.width - 28, s.height - 28);
   }
 
-  // Diegetic Tactical Crosshair (replaces OS cursor during gameplay)
-  if (s.phase !== 'gameover') {
+  // Diegetic Tactical Crosshair (always shown on desktop; shown while aiming on touch devices)
+  if (s.phase !== 'gameover' && s.showReticle) {
     drawTacticalReticle(c, s);
   }
 
