@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>反冲 · RECOIL</title>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <!-- Sleek Chamfered Cyber HUD -->
+    <div id="hud">
+      <div class="hud-left">
+        <div class="score-block">
+          <div class="score-label">SCORE</div>
+          <div class="score-row">
+            <div id="score" class="score">0</div>
+            <div id="combo-wrap" class="combo-wrap hidden">
+              <span id="combo" class="combo">×1</span>
+              <div class="combo-fuse-track">
+                <div id="combo-fuse-fill" class="combo-fuse-fill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="mod-bar" class="mod-bar"></div>
+      </div>
+
+      <div class="hud-center">
+        <div class="wave-frame">
+          <div id="wave-pill" class="wave-pill">READY · 开炮破题</div>
+          <div id="wave-sub" class="wave-sub hidden"></div>
+        </div>
+
+        <div id="boss-bar-wrap" class="boss-bar-wrap hidden">
+          <div class="boss-header">
+            <span class="boss-name">星核裁决者 · ARBITER</span>
+            <span id="boss-nodes" class="boss-nodes"></span>
+          </div>
+          <div class="boss-track">
+            <div id="boss-hp-trail" class="boss-hp-trail"></div>
+            <div id="boss-hp-fill" class="boss-hp-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="top-controls">
+          <div class="shield-wrap">
+            <span class="shield-label">SHIELD</span>
+            <div id="hp-pips" class="hp-pips"></div>
+          </div>
+          <button id="btn-mute" class="icon-btn" title="静音开关 (M)" aria-label="静音开关">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button id="btn-quick-restart" class="icon-btn" title="立即重开 (R)" aria-label="立即重开">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div id="style-panel" class="style-panel hidden">
+          <div class="style-head">
+            <span id="style-rank" class="style-rank rank-D">D</span>
+            <div class="style-meta">
+              <div class="style-top-row">
+                <span class="style-caption">STYLE</span>
+                <span id="style-mult" class="style-mult">×1.00</span>
+              </div>
+              <div class="style-bar-track">
+                <div id="style-bar-fill" class="style-bar-fill"></div>
+              </div>
+            </div>
+          </div>
+          <div id="style-entries" class="style-entries"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sleek Keycap Controls Bar -->
+    <div id="controls-bar">
+      <span class="ctrl-item"><kbd>LMB</kbd> 爆射弹射</span>
+      <span class="ctrl-item"><kbd>长按 LMB</kbd> 压膛重炮</span>
+      <span class="ctrl-item"><kbd>RMB</kbd>/<kbd>SPACE</kbd> 子弹时间</span>
+      <span class="ctrl-item"><kbd>近距迎射</kbd> 完美弹反</span>
+      <span class="ctrl-item"><kbd>R</kbd> 重开 · <kbd>M</kbd> 静音</span>
+    </div>
+
+    <!-- Debrief Game Over Overlay -->
+    <div id="gameover-overlay" class="overlay hidden">
+      <div class="card">
+        <div class="card-accent"></div>
+        <div class="over-tag">SIGNAL TERMINATED</div>
+        <div id="new-record-badge" class="record-badge hidden">★ NEW HIGH SCORE</div>
+        <div id="final-score" class="final-score">0</div>
+        <div id="best-score-line" class="best-score-line">BEST 0</div>
+        <div class="stats-grid">
+          <div class="stat-cell">
+            <span class="stat-k">最高评级</span>
+            <span id="stat-rank" class="stat-v">D</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-k">最高连击</span>
+            <span id="stat-combo" class="stat-v">×1</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-k">抵达波次</span>
+            <span id="stat-wave" class="stat-v">WAVE 1</span>
+          </div>
+        </div>
+        <div id="final-mods" class="final-mods"></div>
+        <button id="btn-restart" class="btn">再来一局 <kbd class="btn-kbd">R</kbd></button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
