@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">反冲 RECOIL</string>
-    <string name="title_activity_main">反冲 RECOIL</string>
+    <string name="app_name">Recoil</string>
+    <string name="title_activity_main">Recoil</string>
     <string name="package_name">com.betrc.recoilman</string>
     <string name="custom_url_scheme">com.betrc.recoilman</string>
 </resources>
