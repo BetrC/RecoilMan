@@ -34,7 +34,7 @@ import {
 export interface RenderSnapshot {
   width: number;
   height: number;
-  dpr: number;
+  renderScale: number;
   arenaMargin: number;
   time: number;
   phase: GamePhase;
@@ -79,7 +79,7 @@ const RAINBOW_STRIPES = ['#ff3b8d', '#ff9642', '#ffe26a', '#5effb8', '#38e8ff', 
 
 export function renderFrame(c: CanvasRenderingContext2D, s: RenderSnapshot): void {
   c.save();
-  c.scale(s.dpr, s.dpr);
+  c.scale(s.renderScale, s.renderScale);
 
   // Dynamic background color responding to Fever / Slow-Mo
   c.fillStyle = s.isFever ? '#120d07' : s.slowMoBlend > 0.08 ? '#060c16' : '#090b11';
@@ -309,7 +309,7 @@ export function renderFrame(c: CanvasRenderingContext2D, s: RenderSnapshot): voi
 
   // Screen-space Overlays: Bullet-time cyan vignette, Fever gold glow, Chromatic Aberration edge bars
   c.save();
-  c.scale(s.dpr, s.dpr);
+  c.scale(s.renderScale, s.renderScale);
 
   if (s.slowMoBlend > 0.02) {
     const grad = c.createRadialGradient(

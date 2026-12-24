@@ -49,6 +49,7 @@ const PELLET_SPEED = 1520;
 const PELLET_SPREAD = 0.24;
 const ARENA_MARGIN = 22;
 const DRIFT_KILL_SPEED = 240;
+const VIRTUAL_HEIGHT = 760;
 
 export class RecoilEngine {
   private readonly ctx: CanvasRenderingContext2D;
@@ -57,8 +58,9 @@ export class RecoilEngine {
   private readonly hud: HudView;
   private readonly effects: VisualEffectsLayer;
 
-  private width = window.innerWidth;
-  private height = window.innerHeight;
+  private width = 1350;
+  private height = VIRTUAL_HEIGHT;
+  private viewScale = 1;
   private dpr = Math.min(window.devicePixelRatio || 1, 2);
 
   private phase: GamePhase = 'title';
@@ -228,11 +230,26 @@ export class RecoilEngine {
 
   private resize(): void {
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.width = window.innerWidth;
-    this.height = window.innerHeight;
-    this.canvas.width = Math.floor(this.width * this.dpr);
-    this.canvas.height = Math.floor(this.height * this.dpr);
-    this.effects.resize(this.width, this.height);
+    const screenW = Math.max(1, window.innerWidth);
+    const screenH = Math.max(1, window.innerHeight);
+
+    // Fixed virtual height (760) with aspect-matched virtual width keeps gameplay,
+    // obstacle clearances, and recoil speed identical across phones and desktops.
+    this.viewScale = screenH / VIRTUAL_HEIGHT;
+    this.height = VIRTUAL_HEIGHT;
+    this.width = screenW / this.viewScale;
+
+    this.canvas.width = Math.floor(screenW * this.dpr);
+    this.canvas.height = Math.floor(screenH * this.dpr);
+    this.effects.resize(Math.ceil(this.width), Math.ceil(this.height));
+  }
+
+  private toWorldX(clientX: number): number {
+    return clientX / this.viewScale;
+  }
+
+  private toWorldY(clientY: number): number {
+    return clientY / this.viewScale;
   }
 
   private enableTouchMode(): void {
@@ -273,8 +290,8 @@ export class RecoilEngine {
     window.addEventListener('resize', () => this.resize());
     window.addEventListener('mousemove', (e) => {
       if (this.touchMode && performance.now() - this.lastTouchTime < 600) return;
-      this.mouseX = e.clientX;
-      this.mouseY = e.clientY;
+      this.mouseX = this.toWorldX(e.clientX);
+      this.mouseY = this.toWorldY(e.clientY);
     });
 
     window.addEventListener('mousedown', (e) => {
@@ -339,8 +356,8 @@ export class RecoilEngine {
         for (const t of Array.from(e.changedTouches)) {
           if (this.aimTouchId === null) {
             this.aimTouchId = t.identifier;
-            this.mouseX = t.clientX;
-            this.mouseY = t.clientY;
+            this.mouseX = this.toWorldX(t.clientX);
+            this.mouseY = this.toWorldY(t.clientY);
             this.beginPrimaryFirePress();
             break;
           }
@@ -356,8 +373,8 @@ export class RecoilEngine {
         this.lastTouchTime = performance.now();
         for (const t of Array.from(e.changedTouches)) {
           if (t.identifier === this.aimTouchId) {
-            this.mouseX = t.clientX;
-            this.mouseY = t.clientY;
+            this.mouseX = this.toWorldX(t.clientX);
+            this.mouseY = this.toWorldY(t.clientY);
             break;
           }
         }
@@ -370,8 +387,8 @@ export class RecoilEngine {
       this.lastTouchTime = performance.now();
       for (const t of Array.from(e.changedTouches)) {
         if (t.identifier === this.aimTouchId) {
-          this.mouseX = t.clientX;
-          this.mouseY = t.clientY;
+          this.mouseX = this.toWorldX(t.clientX);
+          this.mouseY = this.toWorldY(t.clientY);
           this.aimTouchId = null;
           this.releasePrimaryFirePress();
           break;
@@ -2720,7 +2737,7 @@ export class RecoilEngine {
     renderFrame(this.ctx, {
       width: this.width,
       height: this.height,
-      dpr: this.dpr,
+      renderScale: this.dpr * this.viewScale,
       arenaMargin: ARENA_MARGIN,
       time: this.elapsed,
       phase: this.phase,
