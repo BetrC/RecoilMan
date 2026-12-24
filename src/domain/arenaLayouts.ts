@@ -24,7 +24,8 @@ export function buildRandomArena(
   rng: () => number = Math.random
 ): ArenaLayout {
   const marginX = Math.max(105, width * 0.085);
-  const marginY = Math.max(110, height * 0.14);
+  const topMarginY = Math.max(165, height * 0.22);
+  const bottomMarginY = Math.max(105, height * 0.14);
   const spawnX = width * 0.5;
   const spawnY = height * 0.68;
 
@@ -32,7 +33,7 @@ export function buildRandomArena(
 
   const isClear = (x: number, y: number, r: number): boolean => {
     if (x - r < marginX * 0.72 || x + r > width - marginX * 0.72) return false;
-    if (y - r < marginY * 0.75 || y + r > height - marginY * 0.75) return false;
+    if (y - r < topMarginY * 0.85 || y + r > height - bottomMarginY * 0.78) return false;
     for (const o of occupied) {
       if (Math.hypot(x - o.x, y - o.y) < r + o.r + 34) return false;
     }
@@ -51,9 +52,9 @@ export function buildRandomArena(
 
   for (let attempt = 0; attempt < 40; attempt++) {
     const candAx = randRange(marginX, width - marginX);
-    const candAy = randRange(marginY, height - marginY);
+    const candAy = randRange(topMarginY, height - bottomMarginY);
     const candBx = randRange(marginX, width - marginX);
-    const candBy = randRange(marginY, height - marginY);
+    const candBy = randRange(topMarginY, height - bottomMarginY);
     if (
       Math.hypot(candAx - candBx, candAy - candBy) >= minPortalDist &&
       isClear(candAx, candAy, portalRadius + 24) &&
@@ -82,7 +83,7 @@ export function buildRandomArena(
       const h = vertical ? 124 : 16;
       const halfSpan = Math.max(w, h) * 0.5 + 14;
       const cx = randRange(marginX + 80, width * 0.41);
-      const cy = randRange(marginY + 50, height - marginY - 50);
+      const cy = randRange(topMarginY + 40, height - bottomMarginY - 45);
       const mirrorX = width - cx;
       if (isClear(cx, cy, halfSpan) && isClear(mirrorX, cy, halfSpan)) {
         rails.push({ x: cx - w / 2, y: cy - h / 2, w, h, flash: 0 });
@@ -100,7 +101,7 @@ export function buildRandomArena(
         const h = vertical ? 122 : 16;
         const halfSpan = Math.max(w, h) * 0.5 + 14;
         const cx = randRange(marginX + 60, width - marginX - 60);
-        const cy = randRange(marginY + 45, height - marginY - 45);
+        const cy = randRange(topMarginY + 35, height - bottomMarginY - 45);
         if (isClear(cx, cy, halfSpan)) {
           rails.push({ x: cx - w / 2, y: cy - h / 2, w, h, flash: 0 });
           occupied.push({ x: cx, y: cy, r: halfSpan });
@@ -120,7 +121,7 @@ export function buildRandomArena(
     for (let p = 0; p < pairs; p++) {
       for (let attempt = 0; attempt < 35; attempt++) {
         const bxPos = randRange(marginX + 30, width * 0.43);
-        const byPos = randRange(marginY + 20, height - marginY - 20);
+        const byPos = randRange(topMarginY + 15, height - bottomMarginY - 20);
         const mx = width - bxPos;
         if (isClear(bxPos, byPos, 32) && isClear(mx, byPos, 32)) {
           bumpers.push({ x: bxPos, y: byPos, radius: 26, flash: 0 });
@@ -135,7 +136,7 @@ export function buildRandomArena(
     for (let i = 0; i < bumperCount; i++) {
       for (let attempt = 0; attempt < 40; attempt++) {
         const bxPos = randRange(marginX + 25, width - marginX - 25);
-        const byPos = randRange(marginY + 20, height - marginY - 20);
+        const byPos = randRange(topMarginY + 15, height - bottomMarginY - 20);
         if (isClear(bxPos, byPos, 32)) {
           bumpers.push({ x: bxPos, y: byPos, radius: 26, flash: 0 });
           occupied.push({ x: bxPos, y: byPos, r: 32 });
@@ -150,7 +151,7 @@ export function buildRandomArena(
   for (let i = 0; i < 2; i++) {
     for (let attempt = 0; attempt < 40; attempt++) {
       const cx = randRange(marginX + 50, width - marginX - 50);
-      const cy = randRange(marginY + 30, height - marginY - 30);
+      const cy = randRange(topMarginY + 20, height - bottomMarginY - 25);
       if (isClear(cx, cy, 34)) {
         cores.push({
           id: i + 1,

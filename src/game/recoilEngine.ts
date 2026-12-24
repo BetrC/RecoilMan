@@ -1628,15 +1628,29 @@ export class RecoilEngine {
   }
 
   private spawnCallout(x: number, y: number, text: string, color: string, scale: number): void {
+    // Nudge upward if another callout already sits nearby so labels never pile into an unreadable blob
+    let targetY = y;
+    for (let pass = 0; pass < 4; pass++) {
+      const overlaps = this.callouts.some(
+        (existing) => Math.abs(existing.x - x) < 150 && Math.abs(existing.y - targetY) < 28
+      );
+      if (!overlaps) break;
+      targetY -= 28;
+    }
+
+    if (this.callouts.length >= 4) {
+      this.callouts.shift();
+    }
+
     this.callouts.push({
-      x,
-      y,
-      vy: -70,
+      x: Math.max(120, Math.min(this.width - 120, x)),
+      y: Math.max(115, targetY),
+      vy: -56,
       text,
       color,
       life: 0,
-      maxLife: 0.82,
-      scale,
+      maxLife: 0.62,
+      scale: scale * 0.86,
     });
   }
 

@@ -4,8 +4,8 @@
   --gold: #ffd36e;
   --amber: #ff9642;
   --crimson: #ff3b5c;
-  --panel: rgba(11, 15, 25, 0.78);
-  --border: rgba(140, 185, 255, 0.22);
+  --panel: rgba(8, 12, 22, 0.34);
+  --border: rgba(140, 185, 255, 0.24);
 }
 
 * {
@@ -64,14 +64,11 @@ body,
 }
 
 .score-block {
-  padding: clamp(3px, 1vmin, 8px) clamp(10px, 2vmin, 16px) clamp(4px, 1.2vmin, 10px);
+  padding: clamp(2px, 0.7vmin, 6px) clamp(8px, 1.6vmin, 14px) clamp(3px, 0.8vmin, 7px);
   background: var(--panel);
-  border-left: 3px solid var(--gold);
-  border-top: 1px solid rgba(255, 211, 110, 0.22);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-  backdrop-filter: blur(8px);
+  border-left: 2.5px solid var(--gold);
+  border-top: 1px solid rgba(255, 211, 110, 0.2);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
 }
 
 .score-label {
@@ -147,66 +144,63 @@ body,
   pointer-events: auto;
   display: inline-flex;
   flex-direction: column;
-  gap: clamp(2px, 0.5vmin, 4px);
-  min-width: clamp(50px, 10.5vmin, 84px);
-  padding: clamp(2px, 0.5vmin, 4px) clamp(5px, 1vmin, 8px) clamp(3px, 0.6vmin, 5px);
-  font-size: clamp(8.5px, 1.5vmin, 11px);
+  gap: 2px;
+  min-width: clamp(44px, 8.8vmin, 74px);
+  padding: 2px 5px 2px;
+  font-size: clamp(8px, 1.35vmin, 10.5px);
   font-weight: 800;
-  background: rgba(11, 16, 28, 0.86);
-  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  background: rgba(8, 12, 22, 0.34);
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
 }
 
 .mod-slot.empty {
   justify-content: center;
   align-items: center;
-  color: rgba(160, 185, 225, 0.36);
-  border: 1px dashed rgba(140, 185, 255, 0.22);
+  color: rgba(160, 185, 225, 0.32);
+  border: 1px dashed rgba(140, 185, 255, 0.18);
 }
 
 .mod-slot.filled {
   border: 1px solid currentColor;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
 .mod-slot-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
 }
 
 .mod-lv {
-  font-size: 9.5px;
-  letter-spacing: 0.04em;
+  font-size: clamp(7.5px, 1.2vmin, 9.5px);
+  letter-spacing: 0.02em;
   opacity: 0.92;
 }
 
 .mod-pips {
   display: flex;
-  gap: 2px;
+  gap: 1.5px;
 }
 
 .mod-pips i {
   flex: 1;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.14);
+  height: 2px;
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .mod-pips i.on {
   background: currentColor;
-  box-shadow: 0 0 6px currentColor;
 }
 
 .mod-chip {
   pointer-events: auto;
-  padding: 3px 9px;
-  font-size: 11px;
+  padding: 1.5px 6px;
+  font-size: clamp(8.5px, 1.35vmin, 10.5px);
   font-weight: 800;
-  letter-spacing: 0.05em;
-  background: rgba(11, 16, 28, 0.86);
+  letter-spacing: 0.04em;
+  background: rgba(8, 12, 22, 0.38);
   border: 1px solid currentColor;
-  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
 }
 
 .mod-chip.synergy {
@@ -226,12 +220,11 @@ body,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 7px 24px;
+  gap: 2px;
+  padding: 4px 18px;
   background: var(--panel);
   border: 1px solid var(--border);
-  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
-  backdrop-filter: blur(8px);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
 }
 
 .wave-pill {
@@ -330,12 +323,11 @@ body,
 .shield-wrap {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 14px;
+  gap: 8px;
+  padding: 5px 12px;
   background: var(--panel);
   border: 1px solid var(--border);
-  clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%);
-  backdrop-filter: blur(8px);
+  clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%);
 }
 
 .shield-label {
@@ -394,15 +386,12 @@ body,
 }
 
 .style-panel {
-  min-width: 186px;
-  padding: 10px 14px 12px;
-  background: var(--panel);
-  border-right: 3px solid var(--cyan);
-  border-top: 1px solid var(--border);
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
-  backdrop-filter: blur(8px);
+  min-width: clamp(98px, 19vmin, 152px);
+  padding: clamp(4px, 0.9vmin, 8px) clamp(8px, 1.5vmin, 12px);
+  background: rgba(8, 12, 22, 0.28);
+  border-right: 2.5px solid var(--cyan);
+  border-top: 1px solid rgba(140, 185, 255, 0.16);
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%);
 }
 
 .style-panel.fever {
@@ -491,13 +480,14 @@ body,
 }
 
 .style-entries {
-  margin-top: 8px;
+  margin-top: 4px;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 3px;
-  font-size: 11.5px;
+  gap: 1px;
+  font-size: clamp(8.5px, 1.45vmin, 11px);
   font-weight: 800;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
 }
 
 .style-entry {
@@ -710,27 +700,27 @@ kbd {
   }
 }
 
-/* Mobile Touch Slow-Mo Thumb Pad (fluid across phones & tablets) */
+/* Mobile Touch Slow-Mo Thumb Pad (translucent so enemies remain visible behind it) */
 .touch-slowmo {
   display: none;
   position: fixed;
   left: max(clamp(12px, 3vmin, 26px), env(safe-area-inset-left));
   bottom: max(clamp(12px, 3vmin, 26px), env(safe-area-inset-bottom));
   z-index: 18;
-  width: clamp(58px, 16.5vmin, 92px);
-  height: clamp(58px, 16.5vmin, 92px);
+  width: clamp(56px, 15.5vmin, 86px);
+  height: clamp(56px, 15.5vmin, 86px);
   border-radius: 50%;
-  border: 2px solid rgba(56, 232, 255, 0.65);
-  background: radial-gradient(circle, rgba(20, 48, 72, 0.66), rgba(10, 16, 28, 0.8));
-  color: #8ef5ff;
+  border: 1.8px solid rgba(56, 232, 255, 0.45);
+  background: radial-gradient(circle, rgba(20, 48, 72, 0.34), rgba(10, 16, 28, 0.44));
+  color: rgba(142, 245, 255, 0.85);
   font-family: inherit;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  box-shadow: 0 0 22px rgba(56, 232, 255, 0.25);
+  box-shadow: 0 0 16px rgba(56, 232, 255, 0.16);
   touch-action: none;
-  transition: transform 0.1s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.1s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
 body.touch-mode .touch-slowmo {
@@ -819,25 +809,25 @@ body.touch-mode #controls-bar {
     gap: clamp(4px, 1vmin, 8px);
   }
   .style-panel {
-    min-width: clamp(102px, 22vmin, 146px);
-    padding: clamp(4px, 1vmin, 7px) clamp(7px, 1.6vmin, 11px);
+    min-width: clamp(92px, 18vmin, 132px);
+    padding: clamp(3px, 0.8vmin, 6px) clamp(6px, 1.3vmin, 10px);
   }
   .style-head {
-    gap: clamp(6px, 1.5vmin, 10px);
+    gap: clamp(5px, 1.2vmin, 8px);
   }
   .style-rank {
-    font-size: clamp(22px, 5.5vmin, 34px);
-    min-width: clamp(30px, 7vmin, 44px);
+    font-size: clamp(20px, 5vmin, 30px);
+    min-width: clamp(28px, 6.5vmin, 40px);
   }
   .style-caption {
     font-size: clamp(7px, 1.3vmin, 8.5px);
   }
   .style-mult {
-    font-size: clamp(9.5px, 1.9vmin, 11.5px);
+    font-size: clamp(9px, 1.8vmin, 11px);
   }
   .style-entries {
-    margin-top: 3px;
-    font-size: clamp(8.5px, 1.6vmin, 10px);
+    margin-top: 2px;
+    font-size: clamp(8px, 1.4vmin, 9.5px);
     gap: 1px;
   }
   .card {

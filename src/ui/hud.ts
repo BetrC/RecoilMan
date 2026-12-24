@@ -222,7 +222,9 @@ export class HudView {
         : `×${params.style.getScoreMultiplier().toFixed(2)}`;
       this.styleBarFill.style.width = `${Math.round(params.style.getProgressNormalized() * 100)}%`;
 
-      const entries = params.style.getRecentEntries();
+      // Show only the latest 1 action on compact screens (2 on desktop) so Style HUD never blocks battlefield
+      const maxEntries = window.innerHeight <= 540 ? 1 : 2;
+      const entries = params.style.getRecentEntries().slice(0, maxEntries);
       const entrySig = entries.map((e) => e.id).join(',');
       if (entrySig !== this.lastEntrySignature) {
         this.lastEntrySignature = entrySig;
