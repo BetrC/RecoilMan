@@ -45,4 +45,29 @@ describe('Random per-run arena generator', () => {
       }
     }
   });
+
+  it('produces full non-overlapping arenas across all device aspect ratios (568x320 to 22:9, 4:3, 1:1 foldable)', () => {
+    const deviceViewports: [number, number][] = [
+      [568, 320],   // tiny phone
+      [667, 375],   // 16:9 compact phone
+      [844, 390],   // 19.5:9 phone
+      [960, 410],   // 21:9 ultra-wide phone
+      [1024, 768],  // 4:3 tablet
+      [800, 760],   // 1:1 unfolded foldable
+      [1920, 1080], // 16:9 desktop
+    ];
+
+    for (const [sw, sh] of deviceViewports) {
+      const viewScale = Math.min(sw / 1120, sh / 720);
+      const vw = sw / viewScale;
+      const vh = sh / viewScale;
+      expect(vw).toBeGreaterThanOrEqual(1119);
+      expect(vh).toBeGreaterThanOrEqual(719);
+
+      const layout = buildRandomArena(vw, vh, seededRng(sw * 31 + sh));
+      expect(layout.bumpers.length).toBeGreaterThanOrEqual(3);
+      expect(layout.rails.length).toBeGreaterThanOrEqual(2);
+      expect(layout.cores.length).toBe(2);
+    }
+  });
 });

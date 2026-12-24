@@ -49,7 +49,8 @@ const PELLET_SPEED = 1520;
 const PELLET_SPREAD = 0.24;
 const ARENA_MARGIN = 22;
 const DRIFT_KILL_SPEED = 240;
-const VIRTUAL_HEIGHT = 760;
+const MIN_VIRTUAL_WIDTH = 1120;
+const MIN_VIRTUAL_HEIGHT = 720;
 
 export class RecoilEngine {
   private readonly ctx: CanvasRenderingContext2D;
@@ -58,8 +59,8 @@ export class RecoilEngine {
   private readonly hud: HudView;
   private readonly effects: VisualEffectsLayer;
 
-  private width = 1350;
-  private height = VIRTUAL_HEIGHT;
+  private width = 1280;
+  private height = MIN_VIRTUAL_HEIGHT;
   private viewScale = 1;
   private dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -230,18 +231,70 @@ export class RecoilEngine {
 
   private resize(): void {
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const screenW = Math.max(1, window.innerWidth);
-    const screenH = Math.max(1, window.innerHeight);
+    const screenW = Math.max(1, window.visualViewport?.width ?? window.innerWidth);
+    const screenH = Math.max(1, window.visualViewport?.height ?? window.innerHeight);
 
-    // Fixed virtual height (760) with aspect-matched virtual width keeps gameplay,
-    // obstacle clearances, and recoil speed identical across phones and desktops.
-    this.viewScale = screenH / VIRTUAL_HEIGHT;
-    this.height = VIRTUAL_HEIGHT;
+    const prevW = this.width;
+    const prevH = this.height;
+
+    // Dual-constraint virtual viewport guarantees >= 1120 width AND >= 720 height
+    // on every screen ratio (tiny 568x320, 22:9 ultra-wide, 4:3 tablet, 1:1 foldable, 4K desktop)
+    // with zero black bars and consistent physical speed & obstacle clearances.
+    this.viewScale = Math.min(screenW / MIN_VIRTUAL_WIDTH, screenH / MIN_VIRTUAL_HEIGHT);
     this.width = screenW / this.viewScale;
+    this.height = screenH / this.viewScale;
 
     this.canvas.width = Math.floor(screenW * this.dpr);
     this.canvas.height = Math.floor(screenH * this.dpr);
     this.effects.resize(Math.ceil(this.width), Math.ceil(this.height));
+
+    if (this.player && prevW > 0 && prevH > 0 && (Math.abs(prevW - this.width) > 2 || Math.abs(prevH - this.height) > 2)) {
+      this.remapEntitiesAfterResize(prevW, prevH, this.width, this.height);
+    }
+  }
+
+  private remapEntitiesAfterResize(prevW: number, prevH: number, nextW: number, nextH: number): void {
+    const sx = nextW / prevW;
+    const sy = nextH / prevH;
+    const clampX = (x: number, pad: number) => Math.max(ARENA_MARGIN + pad, Math.min(nextW - ARENA_MARGIN - pad, x));
+    const clampY = (y: number, pad: number) => Math.max(ARENA_MARGIN + pad, Math.min(nextH - ARENA_MARGIN - pad, y));
+
+    this.player.x = clampX(this.player.x * sx, this.player.radius);
+    this.player.y = clampY(this.player.y * sy, this.player.radius);
+
+    for (const b of this.bumpers) {
+      b.x = clampX(b.x * sx, b.radius + 20);
+      b.y = clampY(b.y * sy, b.radius + 20);
+    }
+    for (const r of this.rails) {
+      const cx = (r.x + r.w / 2) * sx;
+      const cy = (r.y + r.h / 2) * sy;
+      r.x = clampX(cx, r.w / 2 + 12) - r.w / 2;
+      r.y = clampY(cy, r.h / 2 + 12) - r.h / 2;
+    }
+    for (const core of this.cores) {
+      core.x = clampX(core.x * sx, core.radius + 24);
+      core.y = clampY(core.y * sy, core.radius + 24);
+    }
+    if (this.portals) {
+      this.portals.ax = clampX(this.portals.ax * sx, this.portals.radius + 24);
+      this.portals.ay = clampY(this.portals.ay * sy, this.portals.radius + 24);
+      this.portals.bx = clampX(this.portals.bx * sx, this.portals.radius + 24);
+      this.portals.by = clampY(this.portals.by * sy, this.portals.radius + 24);
+    }
+    for (const e of this.enemies) {
+      e.x = clampX(e.x * sx, e.radius);
+      e.y = clampY(e.y * sy, e.radius);
+    }
+    for (const pod of this.pods) {
+      pod.x = clampX(pod.x * sx, pod.radius + 20);
+      pod.y = clampY(pod.y * sy, pod.radius + 20);
+      pod.targetY = clampY(pod.targetY * sy, pod.radius + 20);
+    }
+    if (this.boss) {
+      this.boss.x = clampX(this.boss.x * sx, this.boss.radius + 40);
+      this.boss.y = clampY(this.boss.y * sy, this.boss.radius + 40);
+    }
   }
 
   private toWorldX(clientX: number): number {
@@ -287,7 +340,12 @@ export class RecoilEngine {
   }
 
   private bindInputs(): void {
-    window.addEventListener('resize', () => this.resize());
+    const handleViewportResize = () => this.resize();
+    window.addEventListener('resize', handleViewportResize);
+    window.addEventListener('orientationchange', () => {
+      window.setTimeout(handleViewportResize, 120);
+    });
+    window.visualViewport?.addEventListener('resize', handleViewportResize);
     window.addEventListener('mousemove', (e) => {
       if (this.touchMode && performance.now() - this.lastTouchTime < 600) return;
       this.mouseX = this.toWorldX(e.clientX);
@@ -510,7 +568,7 @@ export class RecoilEngine {
       return;
     }
 
-    const spacing = Math.min(265, this.width * 0.22);
+    const spacing = Math.min(265, (this.width - 200) / Math.max(1, offers.length));
     const startX = this.width * 0.5 - ((offers.length - 1) * spacing) / 2;
     this.pods = offers.map((offer, idx) => {
       const px = startX + idx * spacing;
